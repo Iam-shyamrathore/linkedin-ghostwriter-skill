@@ -8,6 +8,8 @@ metadata:
 
 # LinkedIn ghostwriter: the whole workflow
 
+Workflow by Shubh Agrawal (x.com/ShubhAgrawal26), automated here.
+
 Needs the `ghostwriter` CLI (Python 3.9+, no dependencies): `git clone https://github.com/Iam-shyamrathore/linkedin-ghostwriter-skill && cd linkedin-ghostwriter-skill && pip install -e .`. Work in a fresh folder for each founder (`ghostwriter init`).
 
 1. **Peers.** Ask for the founder's niche and audience. Build `peers.txt`: 15 founders active on LinkedIn that the founder respects, plus 20 competitors, agency owners or people who talk to the same audience. Find them with web search; confirm each URL is a real `linkedin.com/in/...` profile. Show the list and get a yes.

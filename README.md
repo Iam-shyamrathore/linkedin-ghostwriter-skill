@@ -9,7 +9,7 @@ npx skills add Iam-shyamrathore/linkedin-ghostwriter-skill   # the agent skill
 git clone https://github.com/Iam-shyamrathore/linkedin-ghostwriter-skill && cd linkedin-ghostwriter-skill && pip install -e .   # the `ghostwriter` CLI it runs
 ```
 
-This automates the workflow from a short video where an intern took a founder's LinkedIn from 2,000 to 33,000 followers: pick 35 peers, pull 200 posts each, keep the top slice, make a Claude skill from it, interview the founder every two weeks, turn answers into posts, edit by hand, post.
+**Credit:** the workflow is [Shubh Agrawal](https://x.com/ShubhAgrawal26)'s. As an intern who found LinkedIn cringe, he grew his founder's profile from 2,000 to 33,000 followers and booked 4,000+ sales calls without a ghostwriting agency, then shared how in a short video: pick 35 peers, pull their last 200 posts each, keep the top 30%, turn them into a Claude skill he called LinkedIn Ghostwriter, interview the founder every two weeks, turn answers into posts, edit by hand, post. This repo automates his steps.
 
 **Live run, 2 Dec 2026:** 42 posts read from Lara Acosta, Alex Hormozi and Justin Welsh in one guarded run. Top 13 kept. More than half of the winners opened by challenging a belief (53% of winners vs 35% of all posts); number-led openers were 2.15x more common among winners.
 
