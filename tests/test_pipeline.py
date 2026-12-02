@@ -37,7 +37,7 @@ class Pipeline(unittest.TestCase):
             r = self.run_cli(wd, "mine"); self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("number-led", r.stdout)  # the planted pattern must surface
             r = self.run_cli(wd, "brain", "--niche", "B2B outbound"); self.assertEqual(r.returncode, 0, r.stderr)
-            for f in ("AGENTS.md", "CLAUDE.md", "skills/linkedin-ghostwriter/SKILL.md", "skills/linkedin-ghostwriter/references/patterns.md",
+            for f in ("AGENTS.md", "CLAUDE.md", "skills/linkedin-playbook/SKILL.md", "skills/linkedin-playbook/references/patterns.md",
                       "data/playbook.json", "data/graph.json", "data/corpus.jsonl", "docs/graph.md"):
                 self.assertTrue(os.path.exists(os.path.join(wd, "brain", f)), f)
             with open(os.path.join(wd, "brain", "AGENTS.md")) as f:

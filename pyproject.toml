@@ -1,11 +1,18 @@
 [project]
-name = "growth-book"
+name = "linkedin-ghostwriter-skill"
 version = "1.0.0"
-description = "Turn peers' best LinkedIn posts into a custom ghostwriting skill, end to end."
+description = "Open-source LinkedIn ghostwriter skill for Claude Code and Codex: learns from your peers' best LinkedIn posts, reads them in your own Chrome, writes in your voice."
 requires-python = ">=3.9"
 dependencies = []
+keywords = ["linkedin", "ghostwriter", "linkedin-ghostwriter", "claude-code", "agent-skills", "linkedin-growth", "linkedin-posts", "personal-branding", "codex"]
+license = {text = "MIT"}
+readme = "README.md"
+
+[project.urls]
+Homepage = "https://github.com/Iam-shyamrathore/linkedin-ghostwriter-skill"
 
 [project.scripts]
+ghostwriter = "growthbook.cli:main"
 growth-book = "growthbook.cli:main"
 
 [build-system]

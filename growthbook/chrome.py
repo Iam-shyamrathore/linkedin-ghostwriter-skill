@@ -158,5 +158,5 @@ def setup(log=print, run=subprocess.run):
             "npm install -g @jackwener/opencli@1.8.7")
         return False
     run(base + ["-b"], check=True, capture_output=True, text=True)
-    log("Patched %s (backup next to it as .orig). Next: `growth-book collect --dry-run`." % target)
+    log("Patched %s (backup next to it as .orig). Next: `ghostwriter collect --dry-run`." % target)
     return True

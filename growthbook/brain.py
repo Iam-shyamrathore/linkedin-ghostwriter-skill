@@ -7,7 +7,7 @@ from .mine import HOOKS, STRUCT, hook_of
 from .text import keywords, tokens
 from . import playbook, __version__
 
-SKILL = "linkedin-ghostwriter"
+SKILL = "linkedin-playbook"
 ALL = {**HOOKS, **STRUCT}
 
 
@@ -119,30 +119,30 @@ def write_agents_md(niche, n_posts, n_top):
     return """# AGENTS.md: LinkedIn growth brain for %(niche)s
 
 This file is a map. Details live one level down; open only what the task needs.
-Built by growth-book from %(n_posts)d peer posts (top %(n_top)d mined).
+Built by ghostwriter from %(n_posts)d peer posts (top %(n_top)d mined).
 
 ## Brain-first rule
 Before you draft, review or plan ANY LinkedIn post:
 1. Read `skills/%(skill)s/SKILL.md` (under 500 lines, the working rules).
-2. Run `growth-book search "<the post's topic>" --k 5` and study the winners it returns.
+2. Run `ghostwriter search "<the post's topic>" --k 5` and study the winners it returns.
 3. Pick bullets from `data/playbook.json`; remember their ids for the feedback step.
 
 ## Map
 - `skills/%(skill)s/SKILL.md`: the ghostwriter skill (hooks, structure, length, voice, checks).
 - `skills/%(skill)s/references/patterns.md`: every playbook bullet with evidence post ids.
 - `skills/%(skill)s/references/topics.md`: topics the winners cover, and which hook shapes carry them.
-- `skills/%(skill)s/references/voice.md`: the founder's voice fingerprint (present once `growth-book voice` has run).
+- `skills/%(skill)s/references/voice.md`: the founder's voice fingerprint (present once `ghostwriter voice` has run).
 - `docs/graph.md`: knowledge graph summary (pattern pairs, topic to pattern affinities).
 - `docs/log.md`: what was learned and changed, newest first.
 - `data/`: `playbook.json`, `graph.json`, `corpus.jsonl` (searchable winners), `voice.json`.
 
 ## Loop (run it, do not just read it)
 1. Draft with the skill. Note which playbook ids you used.
-2. `growth-book review draft.md --voice` and fix every flag. Each flag says how to fix it.
+2. `ghostwriter review draft.md --voice` and fix every flag. Each flag says how to fix it.
 3. The human edits and posts. You never post.
-4. 48 hours later, add the result to `results.csv` (`draft_id,bullet_ids,metric,baseline`) and run `growth-book learn results.csv`. Bullets that keep winning rise; bullets that keep losing get retired.
-5. New lesson? Write a small delta (`add`, `update` or `remove` one bullet), then `growth-book curate delta.json`. Never rewrite the whole playbook.
-6. `growth-book doctor` must pass before you finish.
+4. 48 hours later, add the result to `results.csv` (`draft_id,bullet_ids,metric,baseline`) and run `ghostwriter learn results.csv`. Bullets that keep winning rise; bullets that keep losing get retired.
+5. New lesson? Write a small delta (`add`, `update` or `remove` one bullet), then `ghostwriter curate delta.json`. Never rewrite the whole playbook.
+6. `ghostwriter doctor` must pass before you finish.
 
 ## Hard rules
 - No invented customers, numbers, quotes or results. Facts come from the founder's transcripts and files.
@@ -151,7 +151,7 @@ Before you draft, review or plan ANY LinkedIn post:
 - Keep this file under 100 lines. Move detail into the skill references.
 
 ## Commands
-`growth-book search | review | learn | curate | voice | doctor | graph`
+`ghostwriter search | review | learn | curate | voice | doctor | graph`
 """ % {"niche": niche, "n_posts": n_posts, "n_top": n_top, "skill": SKILL}
 
 
@@ -160,14 +160,14 @@ def write_skill_md(bullets, analysis, niche, hooks, has_voice):
     L = analysis["length"]
     body = ["---", "name: " + SKILL,
             "description: Writes and reviews LinkedIn posts for a founder in %s using hook, structure, length and topic patterns mined from %d peer posts. Use when drafting, editing or planning a LinkedIn post, or when asked to ghostwrite." % (niche, analysis["n_total"]),
-            "license: MIT", "metadata:", '  generator: "growth-book %s"' % __version__, "---", "",
+            "license: MIT", "metadata:", '  generator: "ghostwriter %s"' % __version__, "---", "",
             "# LinkedIn ghostwriter", "",
-            "Retrieval first: run `growth-book search \"<topic>\"` and read the winners before writing. Full rules and evidence: [patterns](references/patterns.md), [topics](references/topics.md)" + (", [voice](references/voice.md)." if has_voice else "."), "",
+            "Retrieval first: run `ghostwriter search \"<topic>\"` and read the winners before writing. Full rules and evidence: [patterns](references/patterns.md), [topics](references/topics.md)" + (", [voice](references/voice.md)." if has_voice else "."), "",
             "## Workflow",
             "1. Get the facts from the founder's transcript or files. If a fact has no source, leave it out.",
             "2. Search the winners for the topic; note which hook shapes they use.",
             "3. Write the hook first (see Hooks), then the body (see Structure).",
-            "4. Run `growth-book review draft.md --voice`; fix every flag by rewriting.",
+            "4. Run `ghostwriter review draft.md --voice`; fix every flag by rewriting.",
             "5. Hand to the human. Record the playbook ids you used for the feedback loop.", "",
             "## Rules (ranked by evidence; id in brackets)"]
     for sec in ("hooks", "structure", "format", "timing", "avoid"):
@@ -179,7 +179,7 @@ def write_skill_md(bullets, analysis, niche, hooks, has_voice):
     body += ["", "## Checks before handing over",
              "- Hook under 25 words, standing alone without the rest.",
              "- %d to %d characters unless the founder asks for longer." % (L["top_p25"], L["top_p75"]),
-             "- No AI tells (`growth-book review`), no hashtags beyond 3, no link in the first lines.",
+             "- No AI tells (`ghostwriter review`), no hashtags beyond 3, no link in the first lines.",
              "- Every number and claim traces to a source the founder gave."]
     return "\n".join(body) + "\n"
 
@@ -203,7 +203,7 @@ def topics_md(corpus, topics, graph):
 
 
 def patterns_md(bullets):
-    out = ["# Playbook\n", "Itemized rules. Counters change through `growth-book learn`. Change rules through `growth-book curate`.\n"]
+    out = ["# Playbook\n", "Itemized rules. Counters change through `ghostwriter learn`. Change rules through `ghostwriter curate`.\n"]
     for b in playbook.ranked(bullets):
         out.append("- **%s** [%s] %s\n  evidence: %s | helpful %d | harmful %d | source %s" % (b["id"], b["section"], b["text"], ", ".join(b["evidence"]) or "none", b["helpful"], b["harmful"], b["source"]))
     return "\n".join(out) + "\n"

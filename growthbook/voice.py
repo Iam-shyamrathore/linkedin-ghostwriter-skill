@@ -54,6 +54,6 @@ def drift(draft_fp, voice_fp):
 
 
 def render(fp):
-    return ("# Voice fingerprint\n\nBuilt from %d of the founder's own posts. Drafts are checked against it by `growth-book review --voice`.\n\n" % fp["n_posts"]
+    return ("# Voice fingerprint\n\nBuilt from %d of the founder's own posts. Drafts are checked against it by `ghostwriter review --voice`.\n\n" % fp["n_posts"]
             + "\n".join("- %s: %s" % (k.replace("_", " "), v) for k, v in fp.items() if k not in ("n_posts", "openers"))
             + "\n- usual openers: " + ", ".join(fp["openers"]) + "\n")

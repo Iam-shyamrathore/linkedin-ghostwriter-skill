@@ -15,7 +15,7 @@ def check(brain, stale_days=45):
     warn = lambda m, fix: issues.append(("WARN", m, fix))
     ag = os.path.join(brain, "AGENTS.md")
     if not os.path.exists(ag):
-        err("AGENTS.md missing", "run `growth-book brain`")
+        err("AGENTS.md missing", "run `ghostwriter brain`")
     else:
         text = open(ag).read()
         n = text.count("\n") + 1
@@ -52,10 +52,10 @@ def check(brain, stale_days=45):
     pb = os.path.join(brain, "data", "playbook.json")
     bullets = playbook.load(pb)
     if not bullets:
-        err("playbook.json empty or missing", "run `growth-book brain`")
+        err("playbook.json empty or missing", "run `ghostwriter brain`")
     ids = [b["id"] for b in bullets]
     if len(ids) != len(set(ids)):
-        err("duplicate playbook ids", "remove duplicates with `growth-book curate`")
+        err("duplicate playbook ids", "remove duplicates with `ghostwriter curate`")
     for b in bullets:
         if b["section"] not in SECTIONS:
             err("bullet %s has unknown section '%s'" % (b["id"], b["section"]), "use one of: " + ", ".join(sorted(SECTIONS)))
@@ -65,10 +65,10 @@ def check(brain, stale_days=45):
         warn("bullet %s keeps failing (helpful %d, harmful %d)" % (b["id"], b["helpful"], b["harmful"]), "retire it: delta {op: remove, id: %s}" % b["id"])
     for f in ("graph.json", "corpus.jsonl"):
         if not os.path.exists(os.path.join(brain, "data", f)):
-            err("data/%s missing" % f, "run `growth-book brain`")
+            err("data/%s missing" % f, "run `ghostwriter brain`")
     if bullets:
         newest = max(b["updated"] for b in bullets)
         age = (datetime.date.today() - datetime.date.fromisoformat(newest)).days
         if age > stale_days:
-            warn("playbook not updated for %d days" % age, "re-run collect, rank, brain, then add results with `growth-book learn`")
+            warn("playbook not updated for %d days" % age, "re-run collect, rank, brain, then add results with `ghostwriter learn`")
     return issues

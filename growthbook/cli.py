@@ -37,7 +37,7 @@ def cmd_init(a):
         if not os.path.exists(name):
             open(name, "w").write(body)
             print("created", name)
-    print("Next: add peer URLs to peers.txt, log in to LinkedIn in Chrome with the OpenCLI Browser Bridge extension, then run `growth-book collect --dry-run`.")
+    print("Next: add peer URLs to peers.txt, log in to LinkedIn in Chrome with the OpenCLI Browser Bridge extension, then run `ghostwriter collect --dry-run`.")
 
 
 def cmd_collect(a):
@@ -99,7 +99,7 @@ def cmd_import(a):
 
 def cmd_rank(a):
     if not os.path.exists(a.input):
-        sys.exit("No posts yet at %s. Run `growth-book collect` (or `growth-book import <file>`) first." % a.input)
+        sys.exit("No posts yet at %s. Run `ghostwriter collect` (or `ghostwriter import <file>`) first." % a.input)
     rows = load_any(a.input)
     top, rest = do_rank(rows, a.keep, a.mode)
     _write_csv(_p("top.csv"), top, ("score", "rank_score"))
@@ -124,7 +124,7 @@ def cmd_brain(a):
     info = brainmod.build(top, rest, an, a.out, a.niche)
     print("Brain written to %s/: %d playbook bullets, %d topics, graph %d nodes / %d edges." % (a.out, info["bullets"], len(info["topics"]), info["nodes"], info["edges"]))
     print("Topics:", ", ".join(info["topics"]))
-    print("Next: `growth-book doctor`, then point your agent at %s/AGENTS.md" % a.out)
+    print("Next: `ghostwriter doctor`, then point your agent at %s/AGENTS.md" % a.out)
 
 
 def cmd_run(a):
@@ -164,7 +164,7 @@ def cmd_voice(a):
     ref = os.path.join(a.brain, "skills", brainmod.SKILL, "references")
     os.makedirs(ref, exist_ok=True)
     open(os.path.join(ref, "voice.md"), "w").write(voicemod.render(fp))
-    print("Voice fingerprint from %d posts written. Re-run `growth-book brain` to link it in SKILL.md." % len(posts))
+    print("Voice fingerprint from %d posts written. Re-run `ghostwriter brain` to link it in SKILL.md." % len(posts))
 
 
 def cmd_learn(a):
@@ -236,9 +236,9 @@ def cmd_transcribe(a):
 
 def cmd_draft(a):
     text = open(a.transcript).read()
-    prompt = ("# Task: turn an interview transcript into LinkedIn drafts\n\nUse the skill at skill/SKILL.md. From the transcript below write "
+    prompt = ("# Task: turn an interview transcript into LinkedIn drafts\n\nUse the skill at brain/skills/linkedin-playbook/SKILL.md. From the transcript below write "
               "%d posts, each from one answer, using the winning hook shapes and the length range in the skill. Keep the founder's wording "
-              "and numbers; invent nothing. Output one draft per file block, then run `growth-book review` on each.\n\n## Transcript\n%s\n" % (a.n, text))
+              "and numbers; invent nothing. Output one draft per file block, then run `ghostwriter review` on each.\n\n## Transcript\n%s\n" % (a.n, text))
     open(_p("draft_prompt.md"), "w").write(prompt)
     print("Wrote data/draft_prompt.md for your agent.")
 
@@ -261,7 +261,7 @@ def cmd_review(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="growth-book", description="Turn peers' best LinkedIn posts into a ghostwriting skill.")
+    ap = argparse.ArgumentParser(prog="ghostwriter", description="Turn peers' best LinkedIn posts into a ghostwriting skill.")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init").set_defaults(f=cmd_init)

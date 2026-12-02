@@ -1,4 +1,4 @@
-"""Scraper providers. Apify is built in; any other scraper can be used through `growth-book import`."""
+"""Scraper providers. Apify is built in; any other scraper can be used through `ghostwriter import`."""
 import json, os, time, urllib.request, urllib.error
 
 APIFY = "https://api.apify.com/v2"
