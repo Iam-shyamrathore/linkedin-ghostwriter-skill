@@ -1,0 +1,6 @@
+.env
+data/
+__pycache__/
+*.pyc
+skill/SKILL.generated.md
+*.egg-info/

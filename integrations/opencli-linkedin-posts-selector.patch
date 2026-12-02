@@ -1,0 +1,97 @@
+--- a/clis/linkedin/posts-core.js
++++ b/clis/linkedin/posts-core.js
+@@ -1,4 +1,4 @@
+-import { CommandExecutionError, EmptyResultError } from '@jackwener/opencli/errors';
++import { AuthRequiredError, CommandExecutionError, EmptyResultError } from '@jackwener/opencli/errors';
+ import {
+   assertLinkedInAuthenticated,
+   assertSafeLinkedinUrl,
+@@ -92,12 +92,21 @@
+       const trailingNumber = text.match(/(?:^|\s)(\d[\d,.]*\s*(?:k|m)?)\s*$/i);
+       return trailingNumber ? parseMetric(trailingNumber[1]) : 0;
+     };
+-    const expanders = Array.from(document.querySelectorAll('button, a'))
+-      .filter((el) => /\b(see more|show more|more)\b|…more/i.test(clean(el.innerText || el.textContent || el.getAttribute('aria-label') || '')));
++    // Only in-place expanders. On LinkedIn's 2026 layout the '… more' on a card can be a link to the post page,
++    // and clicking it navigates away from the activity feed. Pagination buttons are handled by collectPosts.
++    const expanders = Array.from(document.querySelectorAll('button, [role="button"]'))
++      .filter((el) => !el.closest('a[href]') && !el.hasAttribute('href'))
++      // Expanders live inside a card; a 'Show more' outside cards is the feed's pagination button.
++      .filter((el) => el.closest('[role="listitem"], article, [role="article"], .feed-shared-update-v2, .occludable-update'))
++      .filter((el) => {
++        const label = clean(el.innerText || el.textContent || el.getAttribute('aria-label') || '');
++        return /\b(see more|show more|more)\b|…more/i.test(label) && !/^(load more|show more results)$/i.test(label);
++      });
+     for (const expander of expanders.slice(0, 20)) {
+       try { expander.click(); } catch {}
+     }
+-    const cards = Array.from(document.querySelectorAll('article, [role="article"], .feed-shared-update-v2, .occludable-update'))
++    const cards = Array.from(document.querySelectorAll('article, [role="article"], .feed-shared-update-v2, .occludable-update, [role="listitem"]'))
++      .filter((el) => !el.matches('[role="listitem"]') || el.querySelector('a[href*="/feed/update/"], a[href*="/posts/"]'))
+       .filter((card) => clean(card.innerText || card.textContent || '').length > 60);
+     const rows = [];
+     const seen = new Set();
+@@ -215,26 +224,54 @@
+   const limit = parseLimit(args.limit, DEFAULT_POSTS_LIMIT, MAX_POSTS_LIMIT);
+   await page.goto(activityUrl(args['profile-url']));
+   await page.wait(5);
+-  await assertLinkedInAuthenticated(page, 'LinkedIn posts');
++  // DOM-only check (no internal API call): logged in = li_at cookie present and the page is not a login,
++  // authwall or security checkpoint. A checkpoint means LinkedIn wants a human; stop instead of retrying.
++  const cookies = await page.getCookies({ url: 'https://www.linkedin.com' });
++  if (!cookies.some((c) => c.name === 'li_at' && c.value)) throw new AuthRequiredError('linkedin.com', 'LinkedIn li_at cookie missing');
++  const where = unwrapEvaluateResult(await page.evaluate(`JSON.stringify({ href: location.href, title: document.title })`));
++  const loc = typeof where === 'string' ? JSON.parse(where) : where;
++  if (/\/(login|authwall|uas\/login)/i.test(loc.href)) throw new AuthRequiredError('linkedin.com', 'LinkedIn sent the browser to a login page');
++  if (/linkedin\.com\/404\/?/i.test(loc.href)) throw new CommandExecutionError('PROFILE_NOT_FOUND: LinkedIn has no profile at this address; check the URL in peers.txt');
++  if (/\/checkpoint\//i.test(loc.href) || /security verification|let's do a quick security check/i.test(loc.title || '')) {
++    throw new CommandExecutionError('LinkedIn security checkpoint (CAPTCHA_REQUIRED): a human must clear it in Chrome; stopping');
++  }
+   let rows = [];
+-  for (let i = 0; i < 6 && rows.length < limit; i++) {
++  for (let i = 0; i < Math.min(40, Math.ceil(limit / 4) + 4) && rows.length < limit; i++) {
++    // Expand truncated cards first and let React re-render, so the extraction reads the full text.
++    await page.evaluate(`(() => { let n = 0; for (const el of Array.from(document.querySelectorAll('button'))) {
++      if (el.closest('a[href]') || el.dataset.reachExpanded) continue;
++      const t = (el.innerText || '').trim();
++      if (/^…?\\s*(see )?more$/i.test(t)) { el.dataset.reachExpanded = '1'; try { el.click(); n++; } catch {} } }
++      return n; })()`);
++    await page.wait(1.5);
+     const payload = unwrapEvaluateResult(await page.evaluate(buildPostsScript()));
+     if (!payload || !Array.isArray(payload.rows)) {
+       throw new CommandExecutionError('LinkedIn posts returned malformed extraction payload');
+     }
+     rows = rows.concat(payload.rows.map(normalizePost));
+-    const seen = new Set();
+-    rows = rows.filter((row) => {
++    // Same post seen twice (before and after expanding): keep the longer, fuller copy, in first-seen order.
++    const best = new Map();
++    for (const row of rows) {
+       const key = row.url || `${row.author}::${row.posted_at}::${row.body.slice(0, 80)}`;
+-      if (seen.has(key)) return false;
+-      seen.add(key);
+-      return true;
+-    });
++      const prev = best.get(key);
++      if (!prev || String(row.raw_text || '').length > String(prev.raw_text || '').length) best.set(key, row);
++    }
++    rows = Array.from(best.values());
+     if (rows.length >= limit) break;
++    await page.evaluate(`(() => { const b = Array.from(document.querySelectorAll('button')).find((x) => !x.closest('[role="listitem"], article, aside') && /^(load more|show more results)$/i.test((x.innerText || '').trim())); if (b) { b.scrollIntoView(); b.click(); } return !!b; })()`);
++    // Logged-in desktop layout: the feed is infinite scroll inside its own container (main#workspace), not the window.
++    await page.evaluate(`(() => { const s = Array.from(document.querySelectorAll('main, [role="main"], div'))
++      .filter((e) => e.scrollHeight > e.clientHeight + 200 && /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.querySelector('a[href*="/feed/update/"]'))
++      .sort((a, b) => b.scrollHeight - a.scrollHeight)[0]; if (s) s.scrollTo(0, s.scrollHeight); return !!s; })()`);
+     await page.autoScroll({ times: 1, delayMs: 900 });
+-    await page.wait(1);
++    await page.wait(3);
+   }
+   if (rows.length === 0) {
++    // A missing profile renders an empty activity page; its profile page redirects to /404.
++    await page.goto(activityUrl(args['profile-url']).replace(/recent-activity\/all\/$/, ''));
++    await page.wait(3);
++    const after = String(unwrapEvaluateResult(await page.evaluate('location.href')) || '');
++    if (/linkedin\.com\/404\/?/i.test(after)) throw new CommandExecutionError('PROFILE_NOT_FOUND: LinkedIn has no profile at this address; check the URL in peers.txt');
+     throw new EmptyResultError('linkedin posts', 'No visible posts were found on the LinkedIn activity page.');
+   }
+   return rows.slice(0, limit).map((row, index) => ({ rank: index + 1, ...row }));

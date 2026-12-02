@@ -1,0 +1,33 @@
+--- a/agent_reach/channels/linkedin.py	2026-11-26 22:18:08
++++ b/agent_reach/channels/linkedin.py	2026-12-01 21:05:03
+@@ -25,8 +25,30 @@
+             public_web=("linkedin.com/jobs/view/",)),
+         Action("read", "Read a LinkedIn job description", (Param("target", "full job URL"),),
+                (("opencli", "_read"),), timeout=90, public_web=("linkedin.com/jobs/view/",)),
++        Action("posts", "Export recent posts from a LinkedIn profile with engagement counts",
++               (Param("target", "profile URL https://www.linkedin.com/in/<handle>/"),
++                Param("limit", "max posts (1-100)", required=False, type=int, default=20)),
++               (("opencli", "_posts"),), timeout=240),
++        Action("profile", "Read a LinkedIn profile (headline, About, experience)",
++               (Param("target", "profile URL https://www.linkedin.com/in/<handle>/"),),
++               (("opencli", "_profile"),), timeout=120),
+     )
+ 
++    @staticmethod
++    def _profile_url(target: str) -> str:
++        if not host_matches(str(target), "linkedin.com"):
++            raise ReachError(BAD_INPUT, "Expected a linkedin.com/in/<handle>/ profile URL")
++        match = re.fullmatch(r"/in/([^/?#]+)/?", urlsplit(str(target)).path)
++        if not match:
++            raise ReachError(BAD_INPUT, "Expected a LinkedIn /in/<handle>/ profile URL")
++        return "https://www.linkedin.com/in/" + match.group(1) + "/"
++
++    def _posts(self, *, target, limit, timeout):
++        return self._opencli(["posts", "--profile-url", self._profile_url(target), "--limit", str(limit)], timeout)[:limit]
++
++    def _profile(self, *, target, timeout):
++        return self._opencli(["profile-read", "--profile-url", self._profile_url(target)], timeout)[:1]
++
+     def _jobs(self, *, query, location, limit, timeout):
+         args = ["search", query, "--limit", str(limit)]
+         if location:
